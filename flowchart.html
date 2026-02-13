@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MilletSaarthi - System Workflow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --green-900: #0a2212;
+      --green-800: #0f3020;
+      --green-700: #165c32;
+      --green-600: #1d7d44;
+      --green-500: #22a15a;
+      --green-400: #3dbf72;
+      --green-300: #6dd49a;
+      --green-200: #a8eac5;
+      --green-100: #d6f5e5;
+      --green-50:  #f0fbf5;
+      --white:     #ffffff;
+      --off-white: #f7fdf9;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--white);
+      color: var(--green-900);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* subtle grid texture on body */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34,161,90,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,161,90,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 30px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 52px;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--green-500), transparent);
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400), var(--green-700));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--green-500);
+      font-weight: 400;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    /* Farmer Input */
+    .farmer-input {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, var(--green-50), #e6f9ef);
+      border: 2px solid var(--green-300);
+      border-radius: 16px;
+      padding: 22px 36px;
+      margin-bottom: 10px;
+      position: relative;
+      animation: fadeInDown 0.6s ease;
+      box-shadow: 0 4px 24px rgba(34,161,90,0.10);
+    }
+
+    .farmer-icon { font-size: 36px; }
+
+    .farmer-input-text h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--green-700);
+    }
+
+    .farmer-input-text p {
+      font-size: 13px;
+      color: var(--green-500);
+      margin-top: 2px;
+    }
+
+    .input-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input-tag {
+      background: var(--white);
+      color: var(--green-700);
+      border: 1.5px solid var(--green-300);
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Arrow Connectors */
+    .arrow-down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .arrow-down .line {
+      width: 3px;
+      height: 28px;
+      background: linear-gradient(180deg, var(--green-500), var(--green-700));
+      border-radius: 2px;
+    }
+
+    .arrow-down .head {
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid var(--green-700);
+    }
+
+    .arrow-down.long .line { height: 36px; }
+
+    /* Agent Cards — all share the same green/white palette */
+    .agent-card {
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease;
+      background: var(--white);
+      box-shadow: 0 2px 20px rgba(34,161,90,0.08);
+    }
+
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 5px; height: 100%;
+      border-radius: 16px 0 0 16px;
+    }
+
+    /* Different border shades to differentiate agents */
+    .agent-1 { border: 1.5px solid var(--green-300); }
+    .agent-1::before { background: var(--green-500); }
+    .agent-1 .agent-badge { background: var(--green-100); color: var(--green-700); }
+    .agent-1 .tech-tag  { background: var(--green-100); color: var(--green-700); }
+
+    .agent-2 { border: 1.5px solid var(--green-400); }
+    .agent-2::before { background: var(--green-600); }
+    .agent-2 .agent-badge { background: var(--green-200); color: var(--green-800); }
+    .agent-2 .tech-tag  { background: var(--green-200); color: var(--green-800); }
+
+    .agent-3 { border: 1.5px solid var(--green-500); }
+    .agent-3::before { background: var(--green-700); }
+    .agent-3 .agent-badge { background: var(--green-100); color: var(--green-700); }
+    .agent-3 .tech-tag  { background: var(--green-100); color: var(--green-700); }
+
+    .agent-4 { border: 2px solid var(--green-600); background: var(--green-50); }
+    .agent-4::before { background: var(--green-800); }
+    .agent-4 .agent-badge { background: var(--green-200); color: var(--green-900); }
+    .agent-4 .tech-tag  { background: var(--green-200); color: var(--green-900); }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .agent-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .agent-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green-900);
+    }
+
+    .agent-subtitle {
+      font-size: 12px;
+      color: var(--green-500);
+      font-weight: 400;
+    }
+
+    .agent-body {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .agent-section {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+    }
+
+    .agent-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+      color: var(--green-600);
+    }
+
+    .agent-section ul {
+      list-style: none;
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--green-800);
+    }
+
+    .agent-section ul li::before {
+      content: '›';
+      margin-right: 6px;
+      font-weight: 700;
+      color: var(--green-400);
+    }
+
+    .section-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      color: var(--green-400);
+      font-size: 18px;
+    }
+
+    /* JSON Output */
+    .json-output {
+      background: var(--green-900);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--green-200);
+      border: 1px solid var(--green-700);
+    }
+
+    .json-key { color: var(--green-300); }
+    .json-str { color: var(--white); }
+    .json-num { color: var(--green-200); }
+
+    /* Verification Section */
+    .verification-section {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .verify-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--green-800);
+      background: var(--white);
+      border: 1px solid var(--green-200);
+      padding: 8px 14px;
+      border-radius: 8px;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .verify-icon { font-size: 15px; }
+
+    /* Final Output */
+    .final-output {
+      background: linear-gradient(135deg, var(--green-800), var(--green-900));
+      border: 2px solid var(--green-600);
+      border-radius: 16px;
+      padding: 32px 36px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease;
+      box-shadow: 0 8px 40px rgba(10,34,18,0.2);
+    }
+
+    .final-output::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(34,161,90,0.12), transparent 60%);
+    }
+
+    .final-output h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green-200);
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .final-cards {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+    }
+
+    .final-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--green-600);
+      border-radius: 12px;
+      padding: 18px 24px;
+      min-width: 160px;
+    }
+
+    .final-card .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green-400);
+      margin-bottom: 6px;
+    }
+
+    .final-card .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .final-card .sub {
+      font-size: 11px;
+      color: var(--green-300);
+      margin-top: 4px;
+    }
+
+    /* Confidence bar */
+    .confidence-bar {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .confidence-bar .bar-bg {
+      width: 200px;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .confidence-bar .bar-fill {
+      width: 87%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-500), var(--green-300));
+      border-radius: 3px;
+    }
+
+    .confidence-bar .bar-label {
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--green-300);
+    }
+
+    /* Communication badge */
+    .comm-label {
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    .comm-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--green-600);
+      background: var(--green-50);
+      border: 1px solid var(--green-200);
+      padding: 3px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    /* Tech tags */
+    .tech-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tech-tag {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 11px;
+      color: var(--green-400);
+      letter-spacing: 1px;
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🌾 MilletSaarthi — System Workflow</h1>
+    <p>Multi-Agent Intelligence Pipeline</p>
+  </div>
+
+  <!-- Farmer Input -->
+  <div class="farmer-input">
+    <div class="farmer-icon">👨‍🌾</div>
+    <div class="farmer-input-text">
+      <h3>Farmer Input</h3>
+      <p>Farmer uploads grain image, enters quantity &amp; location</p>
+      <div class="input-tags">
+        <span class="input-tag">📷 Grain Image</span>
+        <span class="input-tag">⚖️ Quantity (quintals)</span>
+        <span class="input-tag">📍 Location</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down"><div class="line"></div><div class="head"></div></div>
+
+  <!-- AGENT 1 -->
+  <div class="agent-card agent-1">
+    <div class="agent-header">
+      <span class="agent-badge">Agent 1</span>
+      <div>
+        <div class="agent-title">🔬 Quality Assessment Agent</div>
+        <div class="agent-subtitle">Vision-based grain analysis</div>
+      </div>
+    </div>
+    <div class="agent-body">
+      <div class="agent-section">
+        <div class="agent-section-title">Input</div>
+        <ul><li>Raw grain image</li></ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Process</div>
+        <ul>
+          <li>OpenCV preprocessing</li>
+          <li>CNN (ResNet50) classification</li>
+          <li>Type + Grade prediction</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Output</div>
+        <ul>
+          <li>Millet type (Bajra/Jowar/Ragi)</li>
+          <li>Grade (A / B / C)</li>
+          <li>Quality score (0-1)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="json-output">
+      { <span class="json-key">"millet"</span>: <span class="json-str">"Bajra"</span>, <span class="json-key">"grade"</span>: <span class="json-str">"A"</span>, <span class="json-key">"quality_score"</span>: <span class="json-num">0.87</span> }
+    </div>
+    <div class="tech-tags">
+      <span class="tech-tag">OpenCV</span>
+      <span class="tech-tag">ResNet50</span>
+      <span class="tech-tag">TensorFlow</span>
+    </div>
+  </div>
+
+  <!-- Arrow + Label -->
+  <div class="arrow-down"><div class="line"></div><div class="head"></div></div>
+  <div class="comm-label"><span class="comm-badge">JSON output passed to Agent 2</span></div>
+
+  <!-- AGENT 2 -->
+  <div class="agent-card agent-2">
+    <div class="agent-header">
+      <span class="agent-badge">Agent 2</span>
+      <div>
+        <div class="agent-title">📈 Price Prediction Agent</div>
+        <div class="agent-subtitle">Quality-aware price forecasting</div>
+      </div>
+    </div>
+    <div class="agent-body">
+      <div class="agent-section">
+        <div class="agent-section-title">Input</div>
+        <ul>
+          <li>Agent 1 output (type, grade)</li>
+          <li>Historical Agmarknet data</li>
+          <li>Seasonal trends</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Process</div>
+        <ul>
+          <li>Feature engineering</li>
+          <li>LSTM temporal learning</li>
+          <li>XGBoost ensemble</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Output</div>
+        <ul>
+          <li>Expected price (₹/quintal)</li>
+          <li>Confidence level</li>
+          <li>7-day price trend</li>
+        </ul>
+      </div>
+    </div>
+    <div class="json-output">
+      { <span class="json-key">"expected_price"</span>: <span class="json-num">3150</span>, <span class="json-key">"confidence"</span>: <span class="json-num">0.81</span>, <span class="json-key">"trend"</span>: <span class="json-str">"rising"</span> }
+    </div>
+    <div class="tech-tags">
+      <span class="tech-tag">LSTM</span>
+      <span class="tech-tag">XGBoost</span>
+      <span class="tech-tag">Agmarknet Data</span>
+    </div>
+  </div>
+
+  <!-- Arrow + Label -->
+  <div class="arrow-down"><div class="line"></div><div class="head"></div></div>
+  <div class="comm-label"><span class="comm-badge">JSON output passed to Agent 3</span></div>
+
+  <!-- AGENT 3 -->
+  <div class="agent-card agent-3">
+    <div class="agent-header">
+      <span class="agent-badge">Agent 3</span>
+      <div>
+        <div class="agent-title">🏪 Market Comparison Agent</div>
+        <div class="agent-subtitle">APMC price comparison with logistics</div>
+      </div>
+    </div>
+    <div class="agent-body">
+      <div class="agent-section">
+        <div class="agent-section-title">Input</div>
+        <ul>
+          <li>Agent 2 output (price)</li>
+          <li>Farmer's location</li>
+          <li>Quantity (quintals)</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Process</div>
+        <ul>
+          <li>Web scraping APMC prices</li>
+          <li>Google Maps API (distance)</li>
+          <li>Transport cost calculation</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Output</div>
+        <ul>
+          <li>Top 5 markets ranked</li>
+          <li>Net profit per market</li>
+          <li>Best market recommendation</li>
+        </ul>
+      </div>
+    </div>
+    <div class="json-output">
+      { <span class="json-key">"best_market"</span>: <span class="json-str">"Aurangabad APMC"</span>, <span class="json-key">"net_profit"</span>: <span class="json-num">₹3020/q</span>, <span class="json-key">"distance"</span>: <span class="json-num">"38km"</span> }
+    </div>
+    <div class="tech-tags">
+      <span class="tech-tag">BeautifulSoup</span>
+      <span class="tech-tag">Google Maps API</span>
+      <span class="tech-tag">Python Logic</span>
+    </div>
+  </div>
+
+  <!-- Arrow + Label -->
+  <div class="arrow-down"><div class="line"></div><div class="head"></div></div>
+  <div class="comm-label"><span class="comm-badge">All agent outputs passed to Agent 4</span></div>
+
+  <!-- AGENT 4 -->
+  <div class="agent-card agent-4">
+    <div class="agent-header">
+      <span class="agent-badge">Agent 4</span>
+      <div>
+        <div class="agent-title">🧠 Decision &amp; Verification Agent</div>
+        <div class="agent-subtitle">Final recommendation + cross-agent verification</div>
+      </div>
+    </div>
+    <div class="agent-body">
+      <div class="agent-section">
+        <div class="agent-section-title">Input</div>
+        <ul>
+          <li>All 3 agent outputs</li>
+          <li>IMD weather forecast</li>
+          <li>Shelf life (moisture)</li>
+          <li>Festival calendar</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Process</div>
+        <ul>
+          <li>Decision tree logic</li>
+          <li>Weather risk assessment</li>
+          <li>Cross-agent verification</li>
+          <li>Contradiction detection</li>
+        </ul>
+      </div>
+      <div class="section-arrow">→</div>
+      <div class="agent-section">
+        <div class="agent-section-title">Output</div>
+        <ul>
+          <li>SELL / WAIT / STORE</li>
+          <li>Best market + timing</li>
+          <li>Risk level</li>
+          <li>Verification status</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Verification Checks -->
+    <div class="verification-section">
+      <div class="verify-item">
+        <span class="verify-icon">✅</span>
+        Grade A + High Price → Consistent
+      </div>
+      <div class="verify-item">
+        <span class="verify-icon">✅</span>
+        Weather Clear → Safe to transport
+      </div>
+      <div class="verify-item">
+        <span class="verify-icon">✅</span>
+        Market distance feasible
+      </div>
+    </div>
+
+    <div class="json-output">
+      { <span class="json-key">"action"</span>: <span class="json-str">"SELL_NOW"</span>, <span class="json-key">"market"</span>: <span class="json-str">"Aurangabad APMC"</span>, <span class="json-key">"reason"</span>: <span class="json-str">"Rain expected in 3 days"</span>, <span class="json-key">"status"</span>: <span class="json-str">"VERIFIED"</span>, <span class="json-key">"risk"</span>: <span class="json-str">"LOW"</span> }
+    </div>
+    <div class="tech-tags">
+      <span class="tech-tag">Decision Tree</span>
+      <span class="tech-tag">IMD Weather API</span>
+      <span class="tech-tag">Rule Engine</span>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down long"><div class="line"></div><div class="head"></div></div>
+
+  <!-- Final Output -->
+  <div class="final-output">
+    <h3>📋 Final Recommendation to Farmer</h3>
+    <div class="final-cards">
+      <div class="final-card">
+        <div class="label">Where to Sell</div>
+        <div class="value">Aurangabad</div>
+        <div class="sub">APMC Market • 38 km</div>
+      </div>
+      <div class="final-card">
+        <div class="label">When to Sell</div>
+        <div class="value">Today</div>
+        <div class="sub">Rain expected in 3 days</div>
+      </div>
+      <div class="final-card">
+        <div class="label">Expected Price</div>
+        <div class="value">₹3,020/q</div>
+        <div class="sub">After transport cost</div>
+      </div>
+      <div class="final-card">
+        <div class="label">Risk Level</div>
+        <div class="value" style="color: var(--green-300);">LOW</div>
+        <div class="sub">All checks passed</div>
+      </div>
+    </div>
+    <div class="confidence-bar">
+      <span class="bar-label">Confidence</span>
+      <div class="bar-bg"><div class="bar-fill"></div></div>
+      <span class="bar-label">87%</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    MilletSaarthi — Group 7 • Dept. of CSE (AIML) • RCOEM, Nagpur • 2025-26
+  </div>
+
+</div>
+</body>
+</html>
